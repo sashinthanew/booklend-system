@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="LibraXML Books - Browse and manage your library">
+  <title>Books - LibraXML</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- ====================================================================
+       NAVBAR
+       ==================================================================== -->
+  <nav class="navbar">
+    <div class="navbar-logo">
+      📚 LibraXML
+    </div>
+    <div class="navbar-menu">
+      <div class="user-badge">
+        Welcome, <span id="username-display">User</span>
+      </div>
+      <button class="logout-btn" id="logout-btn">
+        Logout
+      </button>
+    </div>
+  </nav>
+
+  <!-- ====================================================================
+       MAIN CONTENT
+       ==================================================================== -->
+  <main class="books-container">
+    <!-- Tab Navigation -->
+    <div class="tabs">
+      <div class="tab-list">
+        <button class="tab-btn active" data-tab="catalog">
+          📚 Browse Books
+        </button>
+        <button class="tab-btn" data-tab="borrowed">
+          🔖 My Borrowed Books
+        </button>
+        <button class="tab-btn" data-tab="history">
+          📋 History
+        </button>
+      </div>
+
+      <!-- ================================================================
+           CATALOG TAB (Browse Books) - Default Active
+           ================================================================ -->
+      <div id="catalog-tab" class="tab-content active">
+        <div class="books-header">
+          <h1>Browse Our Library</h1>
+          <p style="color: var(--text-muted); margin-bottom: 2rem;">
+            Discover and borrow books from our curated collection
+          </p>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="search-container">
+          <span class="search-icon">🔍</span>
+          <input 
+            type="text" 
+            id="search-input" 
+            class="search-input" 
+            placeholder="Search by title or author..."
+          >
+        </div>
+
+        <!-- Category Filters -->
+        <div class="filters">
+          <button class="category-filter-btn active" data-category="All">
+            All Books
+          </button>
+          <button class="category-filter-btn" data-category="IT">
+            💻 IT
+          </button>
+          <button class="category-filter-btn" data-category="Fiction">
+            📖 Fiction
+          </button>
+          <button class="category-filter-btn" data-category="Business">
+            💼 Business
+          </button>
+        </div>
+
+        <!-- Books Grid (populated by books.js) -->
+        <div class="books-grid" id="catalog-container">
+          <!-- Book cards will be dynamically inserted here -->
+        </div>
+      </div>
+
+      <!-- ================================================================
+           BORROWED TAB (My Borrowed Books)
+           ================================================================ -->
+      <div id="borrowed-tab" class="tab-content">
+        <div class="books-header">
+          <h1>My Borrowed Books</h1>
+          <p style="color: var(--text-muted); margin-bottom: 2rem;">
+            Books you currently have borrowed
+          </p>
+        </div>
+
+        <!-- Borrowed Books List (populated by books.js) -->
+        <div id="borrowed-container">
+          <!-- Borrowed books will be dynamically inserted here -->
+        </div>
+      </div>
+
+      <!-- ================================================================
+           HISTORY TAB (Borrow History)
+           ================================================================ -->
+      <div id="history-tab" class="tab-content">
+        <div class="books-header">
+          <h1>Borrow History</h1>
+          <p style="color: var(--text-muted); margin-bottom: 2rem;">
+            Your complete borrowing history
+          </p>
+        </div>
+
+        <!-- History Container (populated by books.js) -->
+        <div id="history-container">
+          <!-- History table will be dynamically inserted here -->
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ====================================================================
+       CONFIRMATION MODAL
+       ==================================================================== -->
+  <div id="confirm-modal" class="modal-overlay" style="display: none;">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modal-title">Confirm Action</h2>
+      </div>
+      <div class="modal-body">
+        <p id="modal-message">Are you sure you want to proceed?</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" id="modal-cancel" style="padding: 0.75rem 1.5rem; border-radius: 8px;">
+          Cancel
+        </button>
+        <button class="btn-primary" id="modal-confirm" style="padding: 0.75rem 1.5rem; border-radius: 8px;">
+          Confirm
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       SCRIPTS
+       ==================================================================== -->
+  <script src="app.js"></script>
+  <script src="auth.js"></script>
+  <script src="books.js"></script>
+  <script>
+    /**
+     * Initialize the books page
+     * This ensures XML data is loaded before books.js runs
+     */
+    document.addEventListener('DOMContentLoaded', () => {
+      // Initialize XML data first
+      initXMLData();
+      
+      // Note: initBooksPage() is called automatically in books.js via DOMContentLoaded
+      // It handles guardPage() internally to protect this page
+    });
+
+    /**
+     * Modal utility functions
+     * These can be used by books.js for confirmation dialogs
+     */
+    window.showConfirmModal = function(title, message, onConfirm) {
+      const modal = document.getElementById('confirm-modal');
+      const modalTitle = document.getElementById('modal-title');
+      const modalMessage = document.getElementById('modal-message');
+      const confirmBtn = document.getElementById('modal-confirm');
+      const cancelBtn = document.getElementById('modal-cancel');
+
+      modalTitle.textContent = title;
+      modalMessage.textContent = message;
+      modal.style.display = 'flex';
+
+      // Remove previous listeners by cloning
+      const newConfirmBtn = confirmBtn.cloneNode(true);
+      const newCancelBtn = cancelBtn.cloneNode(true);
+      confirmBtn.parentNode.replaceChild(newConfirmBtn, confirmBtn);
+      cancelBtn.parentNode.replaceChild(newCancelBtn, cancelBtn);
+
+      // Add new listeners
+      newConfirmBtn.addEventListener('click', () => {
+        modal.style.display = 'none';
+        if (onConfirm) onConfirm();
+      });
+
+      newCancelBtn.addEventListener('click', () => {
+        modal.style.display = 'none';
+      });
+
+      // Close on overlay click
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+          modal.style.display = 'none';
+        }
+      });
+
+      // Close on Escape key
+      const escapeHandler = (e) => {
+        if (e.key === 'Escape') {
+          modal.style.display = 'none';
+          document.removeEventListener('keydown', escapeHandler);
+        }
+      };
+      document.addEventListener('keydown', escapeHandler);
+    };
+
+    window.hideConfirmModal = function() {
+      const modal = document.getElementById('confirm-modal');
+      modal.style.display = 'none';
+    };
+  </script>
+</body>
+</html>

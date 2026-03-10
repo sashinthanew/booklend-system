@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Register for LibraXML - Create your account to start borrowing books">
+  <title>Register - LibraXML</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- ====================================================================
+       REGISTRATION PAGE
+       ==================================================================== -->
+  <div class="form-container">
+    <div class="form-card">
+      <!-- Header -->
+      <div class="form-header">
+        <div class="navbar-logo" style="font-size: 2.5rem; margin-bottom: 0.5rem;">
+          📚 LibraXML
+        </div>
+        <h1>Create Account</h1>
+        <p>Join our digital library today</p>
+      </div>
+
+      <!-- Registration Form (no form tag, button onclick) -->
+      <div>
+        <!-- Username Field -->
+        <div class="form-group">
+          <label for="reg-username" class="form-label">Username</label>
+          <input 
+            type="text" 
+            id="reg-username" 
+            class="form-input" 
+            placeholder="Enter username (3-20 characters)"
+            autocomplete="username"
+          >
+          <span class="error-message" id="username-error" style="display: none;">
+            ⚠️ <span id="username-error-text"></span>
+          </span>
+          <span class="success-message" id="username-success" style="display: none;">
+            ✓ Username is valid
+          </span>
+        </div>
+
+        <!-- Password Field -->
+        <div class="form-group">
+          <label for="reg-password" class="form-label">Password</label>
+          <div class="input-wrapper">
+            <input 
+              type="password" 
+              id="reg-password" 
+              class="form-input" 
+              placeholder="Enter password (min 6 characters)"
+              autocomplete="new-password"
+            >
+            <button type="button" class="password-toggle" id="password-toggle" aria-label="Toggle password visibility">
+              👁️
+            </button>
+          </div>
+          <span class="error-message" id="password-error" style="display: none;">
+            ⚠️ <span id="password-error-text"></span>
+          </span>
+          <span class="success-message" id="password-success" style="display: none;">
+            ✓ Password is valid
+          </span>
+        </div>
+
+        <!-- Confirm Password Field -->
+        <div class="form-group">
+          <label for="reg-confirm" class="form-label">Confirm Password</label>
+          <div class="input-wrapper">
+            <input 
+              type="password" 
+              id="reg-confirm" 
+              class="form-input" 
+              placeholder="Confirm your password"
+              autocomplete="new-password"
+            >
+            <button type="button" class="password-toggle" id="confirm-toggle" aria-label="Toggle password visibility">
+              👁️
+            </button>
+          </div>
+          <span class="error-message" id="confirm-error" style="display: none;">
+            ⚠️ <span id="confirm-error-text"></span>
+          </span>
+          <span class="success-message" id="confirm-success" style="display: none;">
+            ✓ Passwords match
+          </span>
+        </div>
+
+        <!-- Submit Button -->
+        <button 
+          type="button" 
+          class="form-submit" 
+          id="register-btn" 
+          disabled
+          style="opacity: 0.6; cursor: not-allowed;"
+        >
+          Create Account
+        </button>
+      </div>
+
+      <!-- Footer Link -->
+      <div class="form-footer">
+        Already have an account? <a href="login.html">Sign In</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       SCRIPTS
+       ==================================================================== -->
+  <script src="app.js"></script>
+  <script src="auth.js"></script>
+  <script>
+    // ========================================================================
+    // FORM VALIDATION & REGISTRATION
+    // ========================================================================
+
+    // Get DOM elements
+    const usernameInput = document.getElementById('reg-username');
+    const passwordInput = document.getElementById('reg-password');
+    const confirmInput = document.getElementById('reg-confirm');
+    const registerBtn = document.getElementById('register-btn');
+
+    const usernameError = document.getElementById('username-error');
+    const usernameErrorText = document.getElementById('username-error-text');
+    const usernameSuccess = document.getElementById('username-success');
+
+    const passwordError = document.getElementById('password-error');
+    const passwordErrorText = document.getElementById('password-error-text');
+    const passwordSuccess = document.getElementById('password-success');
+
+    const confirmError = document.getElementById('confirm-error');
+    const confirmErrorText = document.getElementById('confirm-error-text');
+    const confirmSuccess = document.getElementById('confirm-success');
+
+    // Validation state
+    let isUsernameValid = false;
+    let isPasswordValid = false;
+    let isConfirmValid = false;
+
+    // Username validation pattern
+    const usernamePattern = /^[a-zA-Z0-9_]{3,20}$/;
+
+    /**
+     * Validate username field
+     */
+    function validateUsername() {
+      const value = usernameInput.value.trim();
+
+      if (value === '') {
+        usernameInput.classList.remove('error', 'success');
+        usernameError.style.display = 'none';
+        usernameSuccess.style.display = 'none';
+        isUsernameValid = false;
+        return;
+      }
+
+      if (!usernamePattern.test(value)) {
+        usernameInput.classList.add('error');
+        usernameInput.classList.remove('success');
+        usernameError.style.display = 'flex';
+        usernameSuccess.style.display = 'none';
+        usernameErrorText.textContent = 'Username must be 3-20 characters (letters, numbers, underscore only)';
+        isUsernameValid = false;
+      } else {
+        usernameInput.classList.remove('error');
+        usernameInput.classList.add('success');
+        usernameError.style.display = 'none';
+        usernameSuccess.style.display = 'flex';
+        isUsernameValid = true;
+      }
+
+      updateSubmitButton();
+    }
+
+    /**
+     * Validate password field
+     */
+    function validatePassword() {
+      const value = passwordInput.value;
+
+      if (value === '') {
+        passwordInput.classList.remove('error', 'success');
+        passwordError.style.display = 'none';
+        passwordSuccess.style.display = 'none';
+        isPasswordValid = false;
+        return;
+      }
+
+      if (value.length < 6) {
+        passwordInput.classList.add('error');
+        passwordInput.classList.remove('success');
+        passwordError.style.display = 'flex';
+        passwordSuccess.style.display = 'none';
+        passwordErrorText.textContent = 'Password must be at least 6 characters';
+        isPasswordValid = false;
+      } else {
+        passwordInput.classList.remove('error');
+        passwordInput.classList.add('success');
+        passwordError.style.display = 'none';
+        passwordSuccess.style.display = 'flex';
+        isPasswordValid = true;
+      }
+
+      // Re-validate confirm password if it has a value
+      if (confirmInput.value !== '') {
+        validateConfirm();
+      }
+
+      updateSubmitButton();
+    }
+
+    /**
+     * Validate confirm password field
+     */
+    function validateConfirm() {
+      const value = confirmInput.value;
+      const passwordValue = passwordInput.value;
+
+      if (value === '') {
+        confirmInput.classList.remove('error', 'success');
+        confirmError.style.display = 'none';
+        confirmSuccess.style.display = 'none';
+        isConfirmValid = false;
+        return;
+      }
+
+      if (value !== passwordValue) {
+        confirmInput.classList.add('error');
+        confirmInput.classList.remove('success');
+        confirmError.style.display = 'flex';
+        confirmSuccess.style.display = 'none';
+        confirmErrorText.textContent = 'Passwords do not match';
+        isConfirmValid = false;
+      } else {
+        confirmInput.classList.remove('error');
+        confirmInput.classList.add('success');
+        confirmError.style.display = 'none';
+        confirmSuccess.style.display = 'flex';
+        isConfirmValid = true;
+      }
+
+      updateSubmitButton();
+    }
+
+    /**
+     * Update submit button state based on validation
+     */
+    function updateSubmitButton() {
+      if (isUsernameValid && isPasswordValid && isConfirmValid) {
+        registerBtn.disabled = false;
+        registerBtn.style.opacity = '1';
+        registerBtn.style.cursor = 'pointer';
+      } else {
+        registerBtn.disabled = true;
+        registerBtn.style.opacity = '0.6';
+        registerBtn.style.cursor = 'not-allowed';
+      }
+    }
+
+    /**
+     * Handle registration submission
+     */
+    async function handleRegister() {
+      // Final validation check
+      validateUsername();
+      validatePassword();
+      validateConfirm();
+
+      if (!isUsernameValid || !isPasswordValid || !isConfirmValid) {
+        showToast('Please fix all errors before submitting', 'error');
+        return;
+      }
+
+      // Disable button during submission
+      registerBtn.disabled = true;
+      registerBtn.textContent = 'Creating Account...';
+      registerBtn.style.opacity = '0.6';
+
+      try {
+        const username = usernameInput.value.trim();
+        const password = passwordInput.value;
+
+        // Call registerUser from auth.js
+        await registerUser(username, password);
+
+        // Success
+        showToast('Registered successfully! Redirecting...', 'success');
+
+        // Redirect to login after 1.5 seconds
+        setTimeout(() => {
+          window.location.href = 'login.html';
+        }, 1500);
+
+      } catch (error) {
+        // Error
+        showToast(error.message, 'error');
+
+        // Re-enable button
+        registerBtn.disabled = false;
+        registerBtn.textContent = 'Create Account';
+        registerBtn.style.opacity = '1';
+      }
+    }
+
+    // ========================================================================
+    // EVENT LISTENERS
+    // ========================================================================
+
+    // Real-time validation
+    usernameInput.addEventListener('input', validateUsername);
+    passwordInput.addEventListener('input', validatePassword);
+    confirmInput.addEventListener('input', validateConfirm);
+
+    // Submit on button click
+    registerBtn.addEventListener('click', handleRegister);
+
+    // Submit on Enter key in any field
+    [usernameInput, passwordInput, confirmInput].forEach(input => {
+      input.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter' && !registerBtn.disabled) {
+          handleRegister();
+        }
+      });
+    });
+
+    // Password toggle functionality
+    const passwordToggle = document.getElementById('password-toggle');
+    const confirmToggle = document.getElementById('confirm-toggle');
+
+    passwordToggle.addEventListener('click', () => {
+      const type = passwordInput.type === 'password' ? 'text' : 'password';
+      passwordInput.type = type;
+      passwordToggle.textContent = type === 'password' ? '👁️' : '🙈';
+    });
+
+    confirmToggle.addEventListener('click', () => {
+      const type = confirmInput.type === 'password' ? 'text' : 'password';
+      confirmInput.type = type;
+      confirmToggle.textContent = type === 'password' ? '👁️' : '🙈';
+    });
+
+    // Focus first input on load
+    document.addEventListener('DOMContentLoaded', () => {
+      usernameInput.focus();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="LibraXML - Your Digital Library, Reimagined. Borrow, return, and explore books stored in elegant XML.">
+  <title>LibraXML - Digital Book Lending System</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- ====================================================================
+       NAVBAR
+       ==================================================================== -->
+  <nav class="navbar">
+    <div class="navbar-logo">
+      📚 LibraXML
+    </div>
+    <div class="navbar-menu">
+      <a href="index.html" class="nav-link">Home</a>
+      <a href="books.html" class="nav-link">Browse</a>
+      <a href="login.html" class="nav-link">Login</a>
+      <a href="register.html" class="btn-primary" style="padding: 0.5rem 1.2rem; border-radius: 8px;">Register</a>
+    </div>
+  </nav>
+
+  <!-- ====================================================================
+       HERO SECTION
+       ==================================================================== -->
+  <section class="hero">
+    <div class="hero-background"></div>
+    
+    <div class="hero-content">
+      <h1 class="hero-title">Your Digital Library, Reimagined</h1>
+      <p class="hero-subtitle">
+        Borrow, return, and explore books — all stored in elegant XML.
+      </p>
+      <div class="hero-cta">
+        <a href="register.html" class="btn-primary">
+          Start Borrowing →
+        </a>
+        <a href="login.html" class="btn-secondary">
+          Sign In
+        </a>
+      </div>
+    </div>
+
+    <!-- Animated Book Counter -->
+    <div class="book-count-badge">
+      <span class="count" id="book-counter">0</span>
+      <span class="label">Books Available</span>
+    </div>
+  </section>
+
+  <!-- ====================================================================
+       FEATURES SECTION
+       ==================================================================== -->
+  <section class="features">
+    <h2 class="features-title">Why Choose LibraXML?</h2>
+    
+    <div class="features-grid">
+      <!-- Feature 1: Browse -->
+      <div class="feature-card">
+        <div class="feature-icon">📖</div>
+        <h3 class="feature-title">Browse</h3>
+        <p class="feature-description">
+          Explore our curated library collection across IT, Fiction, and Business categories with an intuitive interface.
+        </p>
+      </div>
+
+      <!-- Feature 2: Borrow -->
+      <div class="feature-card">
+        <div class="feature-icon">🔖</div>
+        <h3 class="feature-title">Borrow</h3>
+        <p class="feature-description">
+          Borrow books with a single click. Track your borrowed items and manage your personal library effortlessly.
+        </p>
+      </div>
+
+      <!-- Feature 3: Return -->
+      <div class="feature-card">
+        <div class="feature-icon">🔄</div>
+        <h3 class="feature-title">Return</h3>
+        <p class="feature-description">
+          Return books and update availability instantly. Keep your borrowing history organized and accessible.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================
+       FOOTER
+       ==================================================================== -->
+  <footer style="text-align: center; padding: 2rem 5%; color: var(--text-muted); border-top: 1px solid var(--border); margin-top: 4rem;">
+    <p>© 2026 LibraXML. Built with XML & Made by Sashintha.</p>
+  </footer>
+
+  <!-- ====================================================================
+       SCRIPTS
+       ==================================================================== -->
+  <script src="app.js"></script>
+  <script>
+    /**
+     * Initialize landing page
+     * Count available books from XML and animate counter
+     */
+    document.addEventListener('DOMContentLoaded', () => {
+      // Ensure XML data is initialized
+      initXMLData();
+
+      // Count available books
+      try {
+        const booksXML = getXML('books_xml');
+        const books = booksXML.getElementsByTagName('book');
+        let availableCount = 0;
+
+        // Count only available books
+        for (let i = 0; i < books.length; i++) {
+          const availableElement = books[i].getElementsByTagName('available')[0];
+          if (availableElement && availableElement.textContent === 'true') {
+            availableCount++;
+          }
+        }
+
+        // Animate counter from 0 to availableCount
+        animateCounter(availableCount);
+      } catch (error) {
+        console.error('Error counting books:', error);
+        // Set default value if error occurs
+        document.getElementById('book-counter').textContent = '8';
+      }
+    });
+
+    /**
+     * Animate book counter from 0 to target value
+     * @param {number} target - Target number to count to
+     */
+    function animateCounter(target) {
+      const counterElement = document.getElementById('book-counter');
+      const duration = 2000; // 2 seconds
+      const startTime = Date.now();
+      const start = 0;
+
+      function updateCounter() {
+        const currentTime = Date.now();
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+
+        // Easing function (easeOutCubic)
+        const easeProgress = 1 - Math.pow(1 - progress, 3);
+        const currentValue = Math.floor(start + (target - start) * easeProgress);
+
+        counterElement.textContent = currentValue;
+
+        if (progress < 1) {
+          requestAnimationFrame(updateCounter);
+        } else {
+          counterElement.textContent = target;
+        }
+      }
+
+      requestAnimationFrame(updateCounter);
+    }
+  </script>
+</body>
+</html>

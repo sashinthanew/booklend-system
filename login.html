@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Login to LibraXML - Access your digital library account">
+  <title>Login - LibraXML</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* Shake animation for error feedback */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      10%, 30%, 50%, 70%, 90% { transform: translateX(-10px); }
+      20%, 40%, 60%, 80% { transform: translateX(10px); }
+    }
+    
+    .shake {
+      animation: shake 0.5s ease-in-out;
+    }
+  </style>
+</head>
+<body>
+  <!-- ====================================================================
+       LOGIN PAGE
+       ==================================================================== -->
+  <div class="form-container">
+    <div class="form-card" id="login-card">
+      <!-- Header -->
+      <div class="form-header">
+        <div class="navbar-logo" style="font-size: 2.5rem; margin-bottom: 0.5rem;">
+          📚 LibraXML
+        </div>
+        <h1>Welcome Back</h1>
+        <p>Sign in to your digital library</p>
+      </div>
+
+      <!-- Login Form (no form tag, button onclick) -->
+      <div>
+        <!-- Username Field -->
+        <div class="form-group">
+          <label for="login-username" class="form-label">Username</label>
+          <input 
+            type="text" 
+            id="login-username" 
+            class="form-input" 
+            placeholder="Enter your username"
+            autocomplete="username"
+          >
+          <span class="error-message" id="username-error" style="display: none;">
+            ⚠️ Username is required
+          </span>
+        </div>
+
+        <!-- Password Field -->
+        <div class="form-group">
+          <label for="login-password" class="form-label">Password</label>
+          <div class="input-wrapper">
+            <input 
+              type="password" 
+              id="login-password" 
+              class="form-input" 
+              placeholder="Enter your password"
+              autocomplete="current-password"
+            >
+            <button type="button" class="password-toggle" id="password-toggle" aria-label="Toggle password visibility">
+              👁️
+            </button>
+          </div>
+          <span class="error-message" id="password-error" style="display: none;">
+            ⚠️ Password is required
+          </span>
+        </div>
+
+        <!-- Submit Button -->
+        <button 
+          type="button" 
+          class="form-submit" 
+          id="login-btn"
+        >
+          Sign In
+        </button>
+      </div>
+
+      <!-- Footer Link -->
+      <div class="form-footer">
+        Don't have an account? <a href="register.html">Register</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================
+       SCRIPTS
+       ==================================================================== -->
+  <script src="app.js"></script>
+  <script src="auth.js"></script>
+  <script>
+    // ========================================================================
+    // SESSION CHECK & INITIALIZATION
+    // ========================================================================
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Initialize XML data
+      initXMLData();
+
+      // Check if user is already logged in
+      const session = getSession();
+      if (session) {
+        // User already logged in, redirect to books page
+        window.location.href = 'books.html';
+        return;
+      }
+
+      // Focus first input
+      document.getElementById('login-username').focus();
+    });
+
+    // ========================================================================
+    // FORM VALIDATION & LOGIN
+    // ========================================================================
+
+    // Get DOM elements
+    const usernameInput = document.getElementById('login-username');
+    const passwordInput = document.getElementById('login-password');
+    const loginBtn = document.getElementById('login-btn');
+    const loginCard = document.getElementById('login-card');
+
+    const usernameError = document.getElementById('username-error');
+    const passwordError = document.getElementById('password-error');
+
+    // Validation state
+    let isUsernameValid = false;
+    let isPasswordValid = false;
+
+    /**
+     * Validate username field
+     */
+    function validateUsername() {
+      const value = usernameInput.value.trim();
+
+      if (value === '') {
+        usernameInput.classList.add('error');
+        usernameInput.classList.remove('success');
+        usernameError.style.display = 'flex';
+        isUsernameValid = false;
+      } else {
+        usernameInput.classList.remove('error');
+        usernameInput.classList.add('success');
+        usernameError.style.display = 'none';
+        isUsernameValid = true;
+      }
+
+      updateSubmitButton();
+    }
+
+    /**
+     * Validate password field
+     */
+    function validatePassword() {
+      const value = passwordInput.value;
+
+      if (value === '') {
+        passwordInput.classList.add('error');
+        passwordInput.classList.remove('success');
+        passwordError.style.display = 'flex';
+        isPasswordValid = false;
+      } else {
+        passwordInput.classList.remove('error');
+        passwordInput.classList.add('success');
+        passwordError.style.display = 'none';
+        isPasswordValid = true;
+      }
+
+      updateSubmitButton();
+    }
+
+    /**
+     * Update submit button state
+     */
+    function updateSubmitButton() {
+      if (isUsernameValid && isPasswordValid) {
+        loginBtn.disabled = false;
+        loginBtn.style.opacity = '1';
+        loginBtn.style.cursor = 'pointer';
+      } else {
+        loginBtn.disabled = false; // Keep enabled for better UX on login
+        loginBtn.style.opacity = '1';
+        loginBtn.style.cursor = 'pointer';
+      }
+    }
+
+    /**
+     * Add shake animation to card
+     */
+    function shakeCard() {
+      loginCard.classList.add('shake');
+      setTimeout(() => {
+        loginCard.classList.remove('shake');
+      }, 500);
+    }
+
+    /**
+     * Handle login submission
+     */
+    async function handleLogin() {
+      // Validate fields
+      const username = usernameInput.value.trim();
+      const password = passwordInput.value;
+
+      if (!username) {
+        usernameInput.classList.add('error');
+        usernameError.style.display = 'flex';
+        usernameInput.focus();
+        shakeCard();
+        return;
+      }
+
+      if (!password) {
+        passwordInput.classList.add('error');
+        passwordError.style.display = 'flex';
+        passwordInput.focus();
+        shakeCard();
+        return;
+      }
+
+      // Disable button during submission
+      loginBtn.disabled = true;
+      loginBtn.textContent = 'Signing In...';
+      loginBtn.style.opacity = '0.6';
+
+      try {
+        // Call loginUser from auth.js
+        await loginUser(username, password);
+
+        // Success
+        showToast('Login successful!', 'success');
+
+        // Redirect to books page
+        setTimeout(() => {
+          window.location.href = 'books.html';
+        }, 800);
+
+      } catch (error) {
+        // Error - show toast and shake card
+        showToast(error.message, 'error');
+        shakeCard();
+
+        // Clear password field on error
+        passwordInput.value = '';
+        passwordInput.classList.remove('success');
+        
+        // Re-enable button
+        loginBtn.disabled = false;
+        loginBtn.textContent = 'Sign In';
+        loginBtn.style.opacity = '1';
+        
+        // Focus password field
+        passwordInput.focus();
+      }
+    }
+
+    // ========================================================================
+    // EVENT LISTENERS
+    // ========================================================================
+
+    // Real-time validation (on blur for better UX)
+    usernameInput.addEventListener('blur', validateUsername);
+    passwordInput.addEventListener('blur', validatePassword);
+
+    // Clear error state on input
+    usernameInput.addEventListener('input', () => {
+      if (usernameInput.classList.contains('error') && usernameInput.value.trim() !== '') {
+        usernameInput.classList.remove('error');
+        usernameError.style.display = 'none';
+      }
+    });
+
+    passwordInput.addEventListener('input', () => {
+      if (passwordInput.classList.contains('error') && passwordInput.value !== '') {
+        passwordInput.classList.remove('error');
+        passwordError.style.display = 'none';
+      }
+    });
+
+    // Submit on button click
+    loginBtn.addEventListener('click', handleLogin);
+
+    // Submit on Enter key in any field
+    [usernameInput, passwordInput].forEach(input => {
+      input.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+          handleLogin();
+        }
+      });
+    });
+
+    // Password toggle functionality
+    const passwordToggle = document.getElementById('password-toggle');
+
+    passwordToggle.addEventListener('click', () => {
+      const type = passwordInput.type === 'password' ? 'text' : 'password';
+      passwordInput.type = type;
+      passwordToggle.textContent = type === 'password' ? '👁️' : '🙈';
+    });
+  </script>
+</body>
+</html>
